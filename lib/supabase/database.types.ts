@@ -7251,6 +7251,7 @@ export type Database = {
         }[]
       }
       next_document_ref: { Args: { p_template: string }; Returns: string }
+      record_heartbeat: { Args: never; Returns: string }
       whoami: {
         Args: never
         Returns: {
