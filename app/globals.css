@@ -6085,7 +6085,9 @@ body:has(.page-scroll) {
 }
 .st-dlg {
   width: min(560px, 100%);
-  max-height: calc(100vh - 24px);
+  /* Le voile réserve 12vh en haut et 16px en bas : la boîte ne doit pas dépasser ce qui reste, sinon son pied sort de l'écran. */
+  max-height: calc(100vh - 12vh - 16px);
+  max-height: calc(100dvh - 12vh - 16px);
   overflow-y: auto;
   align-self: flex-start;
   background: var(--bg-solid);
@@ -6111,6 +6113,16 @@ body:has(.page-scroll) {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 18px;
+}
+/* Dans une boîte longue (fiche d'un membre et ses droits), Annuler et Enregistrer restent en vue pendant le défilement. */
+.st-dlg .st-dlg-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 8px;
+  margin-bottom: -10px;
+  padding: 10px 0;
+  background: var(--bg-solid);
 }
 .st-perms {
   display: grid;

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { inviteMember, updateMember } from '@/app/agence/actions';
 import { Dialog, Field, Notice, SectionHead } from '@/app/agence/bits';
 import { Badge } from '@/components/ui/Atoms';
-import { IcoMore, IcoPlus } from '@/components/ui/Icons';
+import { IcoMail, IcoMore, IcoPlus } from '@/components/ui/Icons';
 import { UploadZone } from '@/components/ui/UploadZone';
 import type { Session } from '@/lib/auth';
 import { PERMISSIONS, PERMISSION_LABEL, ROLE_LABEL } from '@/lib/format';
@@ -39,7 +39,8 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
       <form action={action}>
         <p style={{ fontSize: '0.8125rem', color: 'var(--fg3)', marginBottom: 14, lineHeight: 1.5 }}>
           La personne apparaît tout de suite dans l&apos;équipe. Son compte se rattache à l&apos;invitation à sa
-          première connexion, par son courriel — envoyez-lui l&apos;adresse de HuntPilote.
+          première connexion, par son courriel. HuntPilote ne lui écrit pas : une fois l&apos;invitation créée, le
+          bouton « Prévenir par courriel » de sa ligne prépare le message à lui envoyer.
         </p>
         <Notice state={state} />
         {state?.ok ? (
@@ -284,6 +285,26 @@ function MemberDialog({
   );
 }
 
+/**
+ * HuntPilote n'envoie pas de courriel d'invitation : la personne se rattache à
+ * sa première connexion. Ce lien prépare le message dans la messagerie de qui
+ * invite — l'adresse de l'application et la consigne d'utiliser ce courriel-là.
+ */
+function inviteMailto(m: Member, agencyName: string): string {
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  const first = m.fullName.split(' ')[0] || '';
+  const subject = `Votre accès à HuntPilote — ${agencyName}`;
+  const body = [
+    `Bonjour ${first},`,
+    '',
+    `Vous faites maintenant partie de l'équipe ${agencyName} dans HuntPilote.`,
+    `Pour entrer : ${origin}/connexion`,
+    `Connectez-vous avec cette adresse (${m.email}), par Google ou par le lien envoyé par courriel. Votre compte se rattache tout seul à la première connexion.`,
+    '',
+  ].join('\n');
+  return `mailto:${encodeURIComponent(m.email ?? '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /* ── La liste ── */
 
 export function EquipePanel({
@@ -427,7 +448,22 @@ export function EquipePanel({
                     <Badge label={ROLE_LABEL[m.role]} tone={ROLE_TONE[m.role]} />
                   </td>
                   <td style={{ ...cell, fontSize: '0.8125rem', color: 'var(--fg2)' }}>{m.jobTitle ?? '—'}</td>
-                  <td style={{ ...cell, textAlign: 'right' }}>
+                  <td style={{ ...cell, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    {canManage && m.pending && m.active && m.email && (
+                      <a
+                        className="btn-out"
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          window.location.href = inviteMailto(m, session?.agencyName || 'votre agence');
+                        }}
+                        title="Ouvre votre messagerie avec un message prêt : l’adresse de HuntPilote et le courriel à utiliser"
+                        style={{ padding: '0.3rem 0.7rem', fontSize: '0.6875rem', marginRight: 8, textDecoration: 'none' }}
+                      >
+                        <IcoMail size={11} />
+                        Prévenir par courriel
+                      </a>
+                    )}
                     <button
                       className="btn-icon"
                       type="button"
