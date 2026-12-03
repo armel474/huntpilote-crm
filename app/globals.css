@@ -1022,22 +1022,41 @@ textarea.fld {
     display: none;
   }
 
-  .sidebar-body {
+  /* Dix entrées ne tiennent pas dans la largeur d'un téléphone : la rangée défile au doigt,
+     et le pied (Agence hub, Paramètres) reste à portée, à droite. Sans cela les dernières
+     icônes sortaient de l'écran sans moyen de les atteindre.
+     Les sélecteurs `.compact` sont répétés : sans eux la barre repliée gardait
+     sa colonne et empilait les icônes hors de la bande. */
+  .sidebar-body,
+  .sidebar.compact .sidebar-body {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-around;
+    justify-content: flex-start;
+    gap: 0;
     padding: 0 8px;
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-  .sidebar-foot {
+  .sidebar-body::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar-foot,
+  .sidebar.compact .sidebar-foot {
+    flex: none;
     display: flex;
     flex-direction: row;
+    gap: 0;
     align-items: center;
     width: auto;
     padding: 0 8px;
     border-top: none;
+    border-left: 1px solid var(--border);
   }
 
   /* Icônes seules, à la taille minimale d'une cible tactile. */
@@ -1046,7 +1065,10 @@ textarea.fld {
     width: 44px;
     height: 44px;
     min-width: 44px;
-    margin: 0;
+    flex: none;
+    /* Marges automatiques : les icônes se répartissent quand la place existe,
+       et repartent du bord gauche dès que la rangée défile. */
+    margin: 0 auto;
     padding: 0;
     justify-content: center;
     border-radius: 12px;
@@ -6247,10 +6269,40 @@ body:has(.page-scroll) {
   .ctb-head {
     display: none;
   }
+  /* Une carte par article : le nom et le prix en tête, le code et la récurrence dessous.
+     La poignée sort — on ne réordonne pas au doigt. */
   .ctb-row {
-    grid-template-columns: 1fr !important;
-    row-gap: 4px;
-    padding: 10px 8px;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 3px 12px;
+    padding: 11px 8px;
+  }
+  .ctb-drag {
+    display: none;
+  }
+  .ctb-name {
+    grid-area: 1 / 1;
+  }
+  .ctb-price {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+  .ctb-code {
+    grid-area: 2 / 1;
+    overflow-wrap: anywhere;
+  }
+  .ctb-rec {
+    grid-area: 2 / 2;
+    text-align: right;
+  }
+  .ctb-unit {
+    grid-area: 3 / 1;
+  }
+  .ctb-st {
+    grid-area: 3 / 2;
+    text-align: right;
+  }
+  .ctb-st:empty {
+    display: none;
   }
 }
 
@@ -6565,9 +6617,11 @@ body:has(.page-scroll) {
   padding: 1.75rem 2rem;
 }
 @media (max-width: 900px) {
+  /* Le rognage reste (pas d'`overflow: visible`) : sans lui la colonne prend la hauteur de son
+     contenu, `.ag-main` n'a plus rien à faire défiler et `.main` coupe la page au bas de l'écran. */
   .ag-layout {
     flex-direction: column;
-    overflow: visible;
+    min-height: 0;
   }
   .ag-nav {
     width: auto;

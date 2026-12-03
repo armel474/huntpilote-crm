@@ -37,6 +37,7 @@ Le schéma PostgreSQL qui remplacera les constantes de `lib/data/*.ts`.
 | `0025_complements_document.sql` | `quote.extras` : les balises propres à un document (`brief.*`…), saisies à la main dans le brouillon | ✅ appliquée |
 | `0026_numerotation_exposee.sql` | `public.next_document_ref(template)` : la numérotation d'un document, exposée aux membres de l'agence propriétaire du modèle | ✅ appliquée |
 | `0027_numerotation_privee.sql` | Retire à `anon` le droit d'appeler `next_document_ref` (EXECUTE accordé à `public` par défaut, signalé par l'audit) | ✅ appliquée |
+| `0028_recurrence_libre.sql` | Lève la contrainte `catalog_item_billing_matches_kind` : la récurrence d'un article ne dépend plus de sa sorte (un service peut être ponctuel, un produit se reconduire) | ⏳ à appliquer |
 | `seed.sql` — l'agence, son catalogue, son portefeuille | ✅ passé |
 | `seed_02_pipeline.sql` — opportunités, contacts de prospects, scores d'audit, échanges, appel découverte fictif, numéros de taxes de démonstration | ✅ passé · rejouable |
 | `seed_03_maintenance.sql` — les trois packs de maintenance (Essentiel, Croissance, Partenaire Stratégique) et leurs services, les livrables promis par chaque offre | ✅ passé · rejouable |

@@ -73,7 +73,7 @@
 | # | Action | Attendu | Résultat |
 |---|---|---|---|
 | D1 | **Catalogue** : compter les lignes des deux tableaux. | **49 articles** au total (services et produits), dont les dix services de maintenance ajoutés le 16 septembre. | |
-| D2 | Créer un **service** « Test protocole » à 100 $, actif. | Il apparaît en bas de son tableau, avec un code généré depuis le nom. Le champ « facturation » est forcé à *reconduit* pour un service. | |
+| D2 | Créer un **service** « Test protocole » à 100 $, actif. | Il apparaît en bas de son tableau, avec un code généré depuis le nom. La récurrence se choisit librement : un service peut être *ponctuel*, un produit *mensuel* (migration 0028). | |
 | D3 | Créer un **produit** « Produit test », sans prix. | Créé. La carte d'accueil « Catalogue » compte maintenant un article sans prix de plus. | |
 | D4 | Ouvrir « Test protocole », changer le prix à 120 $, enregistrer. | La ligne montre 120 $. | |
 | D5 | Glisser « Test protocole » d'une position vers le haut, recharger la page. | L'ordre tient au rechargement. | |
