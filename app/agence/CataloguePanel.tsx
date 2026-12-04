@@ -119,14 +119,14 @@ function ArticleTable({
             <span className="ctb-drag" onClick={(e) => e.stopPropagation()} aria-hidden="true">
               {canManage && <Grip />}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fg3)', fontWeight: 600, fontFamily: 'ui-monospace, monospace' }}>{a.code}</span>
-            <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{a.name}</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fg3)' }}>{REC_LABEL[a.billing]}</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fg3)' }}>{a.unit ?? '—'}</span>
-            <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: a.priceCents === null ? 'var(--yellow-fg)' : 'var(--fg1)' }}>
+            <span className="ctb-code" style={{ fontSize: '0.75rem', color: 'var(--fg3)', fontWeight: 600, fontFamily: 'ui-monospace, monospace' }}>{a.code}</span>
+            <span className="ctb-name" style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{a.name}</span>
+            <span className="ctb-rec" style={{ fontSize: '0.75rem', color: 'var(--fg3)' }}>{REC_LABEL[a.billing]}</span>
+            <span className="ctb-unit" style={{ fontSize: '0.75rem', color: 'var(--fg3)' }}>{a.unit ?? '—'}</span>
+            <span className="ctb-price" style={{ fontSize: '0.8125rem', fontWeight: 700, color: a.priceCents === null ? 'var(--yellow-fg)' : 'var(--fg1)' }}>
               {a.priceCents === null ? 'Sans prix' : money(a.priceCents)}
             </span>
-            <span>{!a.active && <Badge label="Archivé" tone="neutral" />}</span>
+            <span className="ctb-st">{!a.active && <Badge label="Archivé" tone="neutral" />}</span>
           </div>
         ))}
       </div>
@@ -159,6 +159,7 @@ function ArticleSheet({
   const [codeTouched, setCodeTouched] = useState(!!item);
   const [kind, setKind] = useState<CatalogueItem['kind']>(item?.kind ?? 'service');
   const [billing, setBilling] = useState<CatalogueItem['billing']>(item?.billing ?? 'mensuel');
+  const [billingTouched, setBillingTouched] = useState(!!item);
   const [price, setPrice] = useState(item?.priceCents === null || item?.priceCents === undefined ? '' : String(item.priceCents / 100));
   const [active, setActive] = useState(item?.active ?? true);
   const ro = !canManage;
@@ -179,9 +180,9 @@ function ArticleSheet({
 
   const pickKind = (k: CatalogueItem['kind']) => {
     setKind(k);
-    // Un produit est forcément ponctuel ; un service se reconduit.
-    if (k === 'produit') setBilling('ponctuel');
-    else if (billing === 'ponctuel') setBilling('mensuel');
+    // La récurrence est libre. Tant qu'elle n'a pas été choisie à la main, on propose
+    // la plus courante pour la sorte : un produit se vend souvent une fois, un service au mois.
+    if (!billingTouched) setBilling(k === 'produit' ? 'ponctuel' : 'mensuel');
   };
 
   return (
@@ -247,31 +248,28 @@ function ArticleSheet({
               </Field>
               <Field label="Sorte" htmlFor="ci-kind">
                 <select id="ci-kind" name="kind" className="sel" value={kind} disabled={ro} onChange={(e) => pickKind(e.target.value as CatalogueItem['kind'])} style={{ fontSize: '0.8125rem' }}>
-                  <option value="service">Service — se reconduit</option>
-                  <option value="produit">Produit — vendu une fois</option>
+                  <option value="service">Service</option>
+                  <option value="produit">Produit</option>
                 </select>
               </Field>
-              <Field label="Récurrence" htmlFor="ci-billing" hint={kind === 'produit' ? 'Un produit est forcément ponctuel.' : 'Un service se reconduit.'}>
+              <Field label="Récurrence" htmlFor="ci-billing" hint="Ponctuel : facturé une fois. Sinon, l’article se reconduit à ce rythme.">
                 <select
                   id="ci-billing"
                   name="billing"
                   className="sel"
                   value={billing}
-                  disabled={ro || kind === 'produit'}
-                  onChange={(e) => setBilling(e.target.value as CatalogueItem['billing'])}
+                  disabled={ro}
+                  onChange={(e) => {
+                    setBillingTouched(true);
+                    setBilling(e.target.value as CatalogueItem['billing']);
+                  }}
                   style={{ fontSize: '0.8125rem' }}
                 >
-                  {kind === 'produit' ? (
-                    <option value="ponctuel">Ponctuel</option>
-                  ) : (
-                    <>
-                      <option value="mensuel">Mensuel</option>
-                      <option value="trimestriel">Trimestriel</option>
-                      <option value="annuel">Annuel</option>
-                    </>
-                  )}
+                  <option value="ponctuel">Ponctuel</option>
+                  <option value="mensuel">Mensuel</option>
+                  <option value="trimestriel">Trimestriel</option>
+                  <option value="annuel">Annuel</option>
                 </select>
-                {kind === 'produit' && <input type="hidden" name="billing" value="ponctuel" />}
               </Field>
               <Field label="Unité" htmlFor="ci-unit">
                 <input id="ci-unit" name="unit" className="fld" placeholder="page, mois, heure…" defaultValue={item?.unit ?? ''} disabled={ro} />
@@ -425,8 +423,8 @@ export function CataloguePanel({
           Glissez une ligne pour changer l&apos;ordre d&apos;affichage. Cliquez-la pour la modifier.
         </p>
       )}
-      <ArticleTable title="Services — reconduits" items={services} canManage={canManage} onOpen={setEditing} onReorder={reorder('service')} />
-      <ArticleTable title="Produits — vendus et livrés une fois" items={products} canManage={canManage} onOpen={setEditing} onReorder={reorder('produit')} />
+      <ArticleTable title="Services" items={services} canManage={canManage} onOpen={setEditing} onReorder={reorder('service')} />
+      <ArticleTable title="Produits" items={products} canManage={canManage} onOpen={setEditing} onReorder={reorder('produit')} />
       <p style={{ fontSize: '0.75rem', color: 'var(--fg4)' }}>
         Les prix unitaires sont facultatifs : l&apos;agence vend des forfaits. Les renseigner fait apparaître la valeur
         catalogue et la remise d&apos;une offre.

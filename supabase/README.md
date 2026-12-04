@@ -37,6 +37,8 @@ Le schéma PostgreSQL qui remplacera les constantes de `lib/data/*.ts`.
 | `0025_complements_document.sql` | `quote.extras` : les balises propres à un document (`brief.*`…), saisies à la main dans le brouillon | ✅ appliquée |
 | `0026_numerotation_exposee.sql` | `public.next_document_ref(template)` : la numérotation d'un document, exposée aux membres de l'agence propriétaire du modèle | ✅ appliquée |
 | `0027_numerotation_privee.sql` | Retire à `anon` le droit d'appeler `next_document_ref` (EXECUTE accordé à `public` par défaut, signalé par l'audit) | ✅ appliquée |
+| `0028_signe_de_vie.sql` | Table `heartbeat` (une ligne) et fonction `record_heartbeat()`, pour un signe de vie qui écrit dans la base. Appliquée le 29 novembre depuis la branche `claude/nifty-cray-dje9bk` ; la route `/api/sante` qui l'appelle n'est pas encore fusionnée | ✅ appliquée |
+| `0029_recurrence_libre.sql` | Lève la contrainte `catalog_item_billing_matches_kind` : la récurrence d'un article ne dépend plus de sa sorte (un service peut être ponctuel, un produit se reconduire) | ✅ appliquée |
 | `seed.sql` — l'agence, son catalogue, son portefeuille | ✅ passé |
 | `seed_02_pipeline.sql` — opportunités, contacts de prospects, scores d'audit, échanges, appel découverte fictif, numéros de taxes de démonstration | ✅ passé · rejouable |
 | `seed_03_maintenance.sql` — les trois packs de maintenance (Essentiel, Croissance, Partenaire Stratégique) et leurs services, les livrables promis par chaque offre | ✅ passé · rejouable |
@@ -50,7 +52,7 @@ un aller-retour), `lib/queries/` (les lectures, par écran), et
 `lib/supabase/database.types.ts`, généré depuis le schéma — à régénérer
 après chaque migration. `/parametres`, `/travail`, `/clients` et `/pipeline` sont lus dans la base — le pipeline y écrit aussi (étape, victoire, perte, échange consigné) ;
 `docs/mise-en-service.md` liste les quatre réglages de console qui restent. Le schéma en ligne correspond exactement à celui validé en local, sur
-les huit compteurs : 114 tables, 150 politiques, 23 vues — toutes en
+les huit compteurs : 115 tables, 150 politiques, 23 vues — toutes en
 `security_invoker` —, 181 contraintes de vérification, 47 déclencheurs, 50
 vocabulaires, 40 fonctions, aucune table sans RLS.
 
