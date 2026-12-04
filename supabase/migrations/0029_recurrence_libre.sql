@@ -1,4 +1,4 @@
--- 0028 — La récurrence d'un article ne dépend plus de sa sorte.
+-- 0029 — La récurrence d'un article ne dépend plus de sa sorte.
 --
 -- La 0012 liait les deux : un produit était forcément ponctuel, un service
 -- forcément reconduit. À l'usage la règle est fausse dans les deux sens : un

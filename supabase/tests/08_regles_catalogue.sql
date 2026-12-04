@@ -31,7 +31,7 @@ values
 
 
 \echo ''
-\echo '--- La récurrence ne dépend pas de la sorte (migration 0028) ---'
+\echo '--- La récurrence ne dépend pas de la sorte (migration 0029) ---'
 
 do $$
 declare

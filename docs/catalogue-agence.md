@@ -24,7 +24,7 @@ pointer vers n'importe laquelle sans se demander dans quelle table chercher.
 | **Offre** | `offer` + `offer_line` | Le forfait : un assemblage nommé, avec son propre prix. |
 
 La sorte (`kind`) dit ce qu'on vend, la récurrence (`billing`) à quel rythme
-on le facture : les deux se choisissent séparément depuis la migration 0028.
+on le facture : les deux se choisissent séparément depuis la migration 0029.
 Les totaux des offres et des documents ne lisent que la récurrence.
 
 ### L'offre porte cinq choses que le prix ne dit pas
