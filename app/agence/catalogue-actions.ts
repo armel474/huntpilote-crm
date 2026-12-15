@@ -39,13 +39,10 @@ export async function saveCatalogItem(_prev: ActionState, fd: FormData): Promise
   if (!code) return fail('Le code de l’article est obligatoire.');
   const kind = text(fd, 'kind') as Kind | null;
   if (!kind || !KINDS.includes(kind)) return fail('Choisissez une sorte : produit ou service.');
-  // Un produit se vend une fois ; un service se reconduit. La base le refuse
-  // autrement, l'écran l'empêche avant : ici on ne laisse rien passer.
-  const billing = kind === 'produit' ? 'ponctuel' : (text(fd, 'billing') as Billing | null);
+  // La sorte dit ce qu'on vend, la récurrence à quel rythme on le facture : un
+  // service peut être ponctuel (un audit), un produit se reconduire (une licence).
+  const billing = text(fd, 'billing') as Billing | null;
   if (!billing || !BILLINGS.includes(billing)) return fail('Choisissez une récurrence.');
-  if (kind === 'service' && billing === 'ponctuel') {
-    return fail('Un service se reconduit : choisissez mensuel, trimestriel ou annuel, ou faites-en un produit.');
-  }
   const priceCents = cents(text(fd, 'price'));
   if (priceCents === undefined) return fail('Le prix unitaire doit être un montant positif, ou rester vide.');
 

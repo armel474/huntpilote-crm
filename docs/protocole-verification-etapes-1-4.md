@@ -39,7 +39,7 @@
 | A1 | Vercel → Deployments : le dernier déploiement de **production** est **Ready**. | Son commit est la fusion de la PR nº 5 (`adc92e7`) ou un commit plus récent de `main`. | |
 | A2 | Supabase → Table Editor → `document_template` : compter les lignes et vérifier que `body_html` est rempli pour chacune. | **6 lignes**, aucune avec `body_html` vide. | |
 | A3 | Supabase → Table Editor → `document_template_section` : compter. | **9 lignes** (8 pour « Proposition de services », 1 pour l'Annexe A). | |
-| A4 | Supabase → Database → Migrations (ou Table Editor → `supabase_migrations.schema_migrations`) : la dernière migration. | **29 lignes**, la dernière est `numerotation_privee` (0027). | |
+| A4 | Supabase → Database → Migrations (ou Table Editor → `supabase_migrations.schema_migrations`) : la dernière migration. | **31 lignes**, la dernière est `0029_recurrence_libre`. | |
 | A5 | Préparer **un second compte** de test : une adresse courriel à toi que tu n'utilises pas encore dans HuntPilote (ex. un alias `+test`). Il servira à la section J. | Adresse notée ici : ______ | |
 | A6 | Noter le navigateur et la version utilisés, et si tu testes aussi sur téléphone, lequel. | Navigateur : ______ · Téléphone : ______ | |
 
@@ -73,7 +73,7 @@
 | # | Action | Attendu | Résultat |
 |---|---|---|---|
 | D1 | **Catalogue** : compter les lignes des deux tableaux. | **49 articles** au total (services et produits), dont les dix services de maintenance ajoutés le 16 septembre. | |
-| D2 | Créer un **service** « Test protocole » à 100 $, actif. | Il apparaît en bas de son tableau, avec un code généré depuis le nom. Le champ « facturation » est forcé à *reconduit* pour un service. | |
+| D2 | Créer un **service** « Test protocole » à 100 $, actif. | Il apparaît en bas de son tableau, avec un code généré depuis le nom. La récurrence se choisit librement : un service peut être *ponctuel*, un produit *mensuel* (migration 0029). | |
 | D3 | Créer un **produit** « Produit test », sans prix. | Créé. La carte d'accueil « Catalogue » compte maintenant un article sans prix de plus. | |
 | D4 | Ouvrir « Test protocole », changer le prix à 120 $, enregistrer. | La ligne montre 120 $. | |
 | D5 | Glisser « Test protocole » d'une position vers le haut, recharger la page. | L'ordre tient au rechargement. | |

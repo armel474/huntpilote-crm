@@ -49,6 +49,7 @@ export function AgencePanel({ agency, canEdit }: { agency: AgencyProfile | null;
       )}
       <div className="card" style={{ padding: '1.25rem', marginBottom: 14 }}>
         <div style={{ paddingBottom: 18, borderBottom: '1px solid var(--bd)', marginBottom: 18 }}>
+          <div className="lbl" style={{ marginBottom: 8 }}>Logo de l&apos;agence</div>
           <UploadZone
             name="logo_url"
             kind="logo"
@@ -58,8 +59,8 @@ export function AgencePanel({ agency, canEdit }: { agency: AgencyProfile | null;
             requireSquare
           />
           <p style={{ fontSize: '0.6875rem', color: 'var(--fg4)', marginTop: 8 }}>
-            Le logo apparaît sur les propositions, devis, contrats et factures — c&apos;est ce qui motive à le fournir.
-            Il s&apos;enregistre avec le reste du profil.
+            Le logo de l&apos;entreprise, pas une photo de personne : il apparaît sur les propositions, devis, contrats et
+            factures. Il s&apos;enregistre avec le reste du profil. Votre photo se règle dans Équipe, sur votre fiche.
           </p>
         </div>
 

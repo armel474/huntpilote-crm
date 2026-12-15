@@ -19,12 +19,13 @@ pointer vers n'importe laquelle sans se demander dans quelle table chercher.
 
 | Notion | Table | Ce que c'est |
 |---|---|---|
-| **Produit** | `catalog_item` (`kind = 'produit'`) | Se vend une fois, se livre une fois. Une maquette, un développement, une boutique. |
-| **Service** | `catalog_item` (`kind = 'service'`) | Se reconduit au mois. Gestion GMB, articles de blogue, netlinking. |
+| **Produit** | `catalog_item` (`kind = 'produit'`) | Ce qu'on livre : une maquette, un développement, une boutique — le plus souvent vendu une fois ; une licence ou un hébergement se reconduit. |
+| **Service** | `catalog_item` (`kind = 'service'`) | Ce qu'on fait pour le client : gestion GMB, articles de blogue, netlinking — le plus souvent au mois ; un audit ou une refonte se vend une fois. |
 | **Offre** | `offer` + `offer_line` | Le forfait : un assemblage nommé, avec son propre prix. |
 
-Un produit facturé au mois est refusé par le moteur : les deux notions ne se
-confondent pas.
+La sorte (`kind`) dit ce qu'on vend, la récurrence (`billing`) à quel rythme
+on le facture : les deux se choisissent séparément depuis la migration 0029.
+Les totaux des offres et des documents ne lisent que la récurrence.
 
 ### L'offre porte cinq choses que le prix ne dit pas
 

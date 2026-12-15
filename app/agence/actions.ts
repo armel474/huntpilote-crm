@@ -130,7 +130,7 @@ export async function inviteMember(_prev: ActionState, fd: FormData): Promise<Ac
 
   if (error) return fail(explain(error.code, 'L’invitation n’a pas pu être créée.'));
   revalidateAgency();
-  return done(`${[first, last].filter(Boolean).join(' ')} fait partie de l’équipe. Son compte se rattachera à sa première connexion avec ${email}.`);
+  return done(`${[first, last].filter(Boolean).join(' ')} fait partie de l’équipe. Son compte se rattachera à sa première connexion avec ${email}. Aucun courriel n’est parti : prévenez la personne avec « Prévenir par courriel », sur sa ligne.`);
 }
 
 export async function updateMember(_prev: ActionState, fd: FormData): Promise<ActionState> {

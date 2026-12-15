@@ -166,6 +166,14 @@ export function NavSidebar() {
     }
   }, []);
 
+  // Sur téléphone la barre est une rangée qui défile : l'entrée de la page ouverte
+  // doit s'y voir, même quand elle est au bout. Sans effet sur grand écran.
+  useEffect(() => {
+    document
+      .querySelector('.sidebar-body .active')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [pathname, compact]);
+
   const toggleCompact = () => {
     setCompact((prev) => {
       const next = !prev;

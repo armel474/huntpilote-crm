@@ -103,7 +103,7 @@ const draft = (over = {}) => ({
 });
 
 const everyAction = (s) => [
-  () => s.actions.saveCatalogItem(null, form({ name: 'X', kind: 'produit' })),
+  () => s.actions.saveCatalogItem(null, form({ name: 'X', kind: 'produit', billing: 'ponctuel' })),
   () => s.actions.reorderCatalogItems(['a']),
   () => s.actions.setOfferActive('o', true),
   () => s.actions.saveOffer(null, form({ payload: JSON.stringify(draft()) })),
@@ -123,18 +123,26 @@ test('Sans session ou avec un contact, aucune écriture', async () => {
   }
 });
 
-test('Un service ponctuel est refusé avant toute écriture ; un produit est forcé ponctuel', async () => {
+test('La récurrence est libre : un produit peut se reconduire, un service être ponctuel ; sans récurrence, rien ne s’écrit', async () => {
   const s = setup();
-  assert.equal((await s.actions.saveCatalogItem(null, form({ name: 'X', kind: 'service', billing: 'ponctuel' }))).ok, false);
+  assert.equal((await s.actions.saveCatalogItem(null, form({ name: 'X', kind: 'service' }))).ok, false);
+  assert.equal((await s.actions.saveCatalogItem(null, form({ name: 'X', kind: 'produit', billing: 'hebdomadaire' }))).ok, false);
   assert.equal(s.writes().length, 0);
   assert.equal((await s.actions.saveCatalogItem(null, form({ name: 'Logo', kind: 'produit', billing: 'mensuel', price: '1 234,50', position: '7' }))).ok, true);
   const insert = s.writes()[0].ops.find((o) => o.method === 'insert').args[0];
-  assert.equal(insert.billing, 'ponctuel');
+  assert.equal(insert.kind, 'produit');
+  assert.equal(insert.billing, 'mensuel');
   assert.equal(insert.price_cents, 123450);
   assert.equal(insert.code, 'logo');
   assert.equal(insert.agency_id, 'agency');
   assert.equal(insert.position, 7);
   same(s.invalidations, [['/agence'], ['/parametres']]);
+
+  const t = setup();
+  assert.equal((await t.actions.saveCatalogItem(null, form({ name: 'Audit SEO', kind: 'service', billing: 'ponctuel' }))).ok, true);
+  const audit = t.writes()[0].ops.find((o) => o.method === 'insert').args[0];
+  assert.equal(audit.kind, 'service');
+  assert.equal(audit.billing, 'ponctuel');
 });
 
 test('Un UPDATE d’article refusé par RLS ne devient pas une réussite', async () => {

@@ -31,18 +31,24 @@ values
 
 
 \echo ''
-\echo '--- Un produit se vend une fois, un service se reconduit ---'
+\echo '--- La récurrence ne dépend pas de la sorte (migration 0029) ---'
 
 do $$
+declare
+  n integer;
 begin
-  begin
-    insert into public.catalog_item (agency_id, code, name, kind, billing)
-    values ('aaaaaaaa-0000-0000-0000-000000000001', 'incoherent',
-            'Produit facturé au mois', 'produit', 'mensuel');
-    raise exception 'ÉCHEC — un produit facturé au mois a été accepté';
-  exception when check_violation then
-    raise notice 'OK   — un produit est ponctuel, un service ne l''est jamais';
-  end;
+  -- Une licence est un produit qui se reconduit ; un audit, un service vendu une fois.
+  insert into public.catalog_item (agency_id, code, name, kind, billing)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'licence-mensuelle',
+          'Licence facturée au mois', 'produit', 'mensuel'),
+         ('aaaaaaaa-0000-0000-0000-000000000001', 'audit-ponctuel',
+          'Audit vendu une fois', 'service', 'ponctuel');
+  select count(*) into n from public.catalog_item
+   where code in ('licence-mensuelle', 'audit-ponctuel');
+  if n <> 2 then raise exception 'ÉCHEC — % article(s) enregistré(s) sur 2', n; end if;
+  -- Les sections suivantes comptent les articles du catalogue : on ne laisse pas de trace.
+  delete from public.catalog_item where code in ('licence-mensuelle', 'audit-ponctuel');
+  raise notice 'OK   — un produit peut se reconduire, un service être ponctuel';
 end $$;
 
 
